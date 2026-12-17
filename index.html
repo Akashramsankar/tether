@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="theme-color" content="#FFE9D8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#14130F" media="(prefers-color-scheme: dark)" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Tether" />
+<title>Tether — Daily Network Puzzle</title>
+<meta name="description" content="Connect every node into one network. Warm and cool nodes decide which tethers are allowed. A free daily logic puzzle." />
+<link rel="icon" type="image/svg+xml" href="/tether/icons/icon.svg" />
+<link rel="apple-touch-icon" href="/tether/icons/icon-180.png" />
+
+<script>
+  // Apply the saved theme before first paint so there is no flash.
+  (function () {
+    try {
+      var t = localStorage.getItem("tetherTheme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/workshop.css" />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <header>
+    <button class="k-ib back-btn" id="backBtn" type="button" aria-label="Back to today" title="Back to today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="k-ib help-btn" id="helpBtn" type="button" aria-label="How to play" title="How to play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg>
+    </button>
+    <button class="cal-btn" id="calBtn" type="button" aria-label="Open puzzle archive" title="Puzzle archive">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line></svg>
+    </button>
+    <button class="stats-btn" id="statsBtn" type="button" aria-label="Statistics" title="Statistics">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+    </button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark mode" title="Theme">
+      <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+      <svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <button class="lb-btn" id="lbBtn" type="button" aria-label="Today's leaderboard" title="Today's leaderboard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"></path></svg>
+    </button>
+    <button class="games-btn" id="gamesBtn" type="button" aria-label="More games" title="More games">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+    <h1>Tether</h1>
+    <div class="sub">Daily network puzzle</div>
+    <div class="sub meta" id="dateLabel"></div>
+    <span class="k-timer" aria-label="Time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="clock">0:00</span></span>
+  </header>
+
+  <div class="card">
+    <div class="clue-head">
+      <span class="clue-label">Network</span>
+      <span class="difficulty" id="difficulty"></span>
+    </div>
+    <div class="status-line" id="statusLine" aria-live="polite"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="v" id="moves">0</span><span class="l">Moves</span></div>
+    <div class="stat par"><span class="v" id="par">–</span><span class="l">Par</span></div>
+    <div class="stat bal"><span class="v" id="metCount">0</span><span class="l">Nodes ✓</span></div>
+  </div>
+
+  <div class="board-wrap" id="boardWrap">
+    <svg class="board" id="board" viewBox="0 0 700 700" role="img" aria-label="Tether board"></svg>
+  </div>
+
+  <div class="legend" aria-label="Rules at a glance">
+    <span><i class="w"></i>Warm</span><span><i class="c"></i>Cool</span>
+    <span>Same colour: <b>single or double</b></span><span>Warm + cool: <b>double only</b></span>
+  </div>
+
+  <div class="controls">
+    <button class="act" id="hintBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
+    <button class="act" id="undoBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span></button>
+    <button class="act" id="resetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Reset</span></button>
+  </div>
+
+  <div class="hint" id="modeHint">
+    Drag from a node toward a neighbour, or tap the gap between two nodes, to add a tether. Tap again to cycle it.
+    Every node needs <b>exactly its number</b>, all in <b>one network</b>.
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Statistics -->
+  <div class="modal" id="statsModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win">
+        <h2>Statistics</h2>
+        <div class="winstats standalone">
+          <div class="srow four">
+            <div class="scell"><b id="smPlayed">0</b><span>Played</span></div>
+            <div class="scell"><b id="smWin">0</b><span>Win %</span></div>
+            <div class="scell"><b id="smStreak">0</b><span>Streak</span></div>
+            <div class="scell"><b id="smMax">0</b><span>Max streak</span></div>
+          </div>
+          <div class="sdist" id="smDist"></div>
+        </div>
+        <button class="secondary" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive -->
+  <div class="modal" id="archiveModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close puzzle archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win archive">
+        <h2>Puzzle archive</h2>
+        <div class="arch-sub">Pick any past day to play it. Only today's solve counts toward your streak.</div>
+        <div class="arch-list" id="archList"></div>
+        <button class="secondary" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- More games -->
+  <div class="modal" id="gamesModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close more games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win games">
+        <h2>More games</h2>
+        <div class="arch-sub">More daily puzzles from the same workshop.</div>
+        <a class="game-card" href="https://akashramsankar.github.io/Tumbler/" target="_blank" rel="noopener">
+          <span class="game-card-mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg></span>
+          <span class="game-card-body"><span class="game-card-title">Tumbler</span><span class="game-card-desc">Crack the daily 4-letter code in 6 attempts. Follow the arrows and outsmart the vault.</span></span>
+          <svg class="game-card-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+        </a>
+        <a class="game-card" href="https://akashramsankar.github.io/currents/" target="_blank" rel="noopener">
+          <span class="game-card-mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><path d="M3 17c3-4 6-4 9 0s6 4 9 0"/><path d="M3 7c3-4 6-4 9 0s6 4 9 0"/></svg></span>
+          <span class="game-card-body"><span class="game-card-title">Currents</span><span class="game-card-desc">Slide the grid until the answer's letters link up into one unbroken circuit.</span></span>
+          <svg class="game-card-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+        </a>
+        <a class="game-card" href="https://akashramsankar.github.io/TypeSet/" target="_blank" rel="noopener">
+          <span class="game-card-mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>
+          <span class="game-card-body"><span class="game-card-title">Typeset</span><span class="game-card-desc">Drag letter blocks into the 5×5 press until every row and column reads as a word.</span></span>
+          <svg class="game-card-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+        </a>
+        <a class="game-card" href="https://akashramsankar.github.io/pathword/" target="_blank" rel="noopener">
+          <span class="game-card-mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M3 12h6.5M14.5 12H21"/><path d="M3 19h18"/></svg></span>
+          <span class="game-card-body"><span class="game-card-title">Pathword</span><span class="game-card-desc">Drop a marble through six shelves of letters. Wrong tiles tip the shelf toward the hidden word.</span></span>
+          <svg class="game-card-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+        </a>
+        <a class="game-card" href="https://akashramsankar.github.io/Cascade/" target="_blank" rel="noopener">
+          <span class="game-card-mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/></svg></span>
+          <span class="game-card-body"><span class="game-card-title">Cascade</span><span class="game-card-desc">Vowels rise, consonants sink. Spell words to drop all three weights off the board.</span></span>
+          <svg class="game-card-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+        </a>
+        <a class="game-card" href="https://akashramsankar.github.io/fulcrum/" target="_blank" rel="noopener">
+          <span class="game-card-mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18"/><path d="M12 11l4 8H8z"/></svg></span>
+          <span class="game-card-body"><span class="game-card-title">Fulcrum</span><span class="game-card-desc">Build words and place them on a beam until it balances.</span></span>
+          <svg class="game-card-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+        </a>
+        <button class="secondary" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to play: concise deck -->
+  <div class="modal" id="rulesModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close how to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win rules">
+        <h2>How to play</h2>
+
+        <div class="slide on">
+          <h3>One network, exact numbers</h3>
+          <p class="sd">Join every node with tethers. Each node needs <b>exactly its number</b> of tethers, and everything has to end up in <b>one connected network</b>.</p>
+          <svg class="diagram" viewBox="0 0 260 220" aria-label="One network solves it. Two separate pieces do not, even with every number met.">
+            <text class="lbl" x="130" y="12">✓ ONE NETWORK</text>
+            <line class="t" x1="45" y1="62" x2="130" y2="62"/>
+            <line class="t" x1="130" y1="55" x2="215" y2="55"/><line class="t" x1="130" y1="69" x2="215" y2="69"/>
+            <circle class="ok" cx="45" cy="62" r="31"/><circle class="ok" cx="130" cy="62" r="31"/><rect class="ok" x="190" y="37" width="50" height="50" rx="10"/>
+            <circle class="body warm" cx="45" cy="62" r="23"/><text x="45" y="62">1</text>
+            <circle class="body warm" cx="130" cy="62" r="23"/><text x="130" y="62">3</text>
+            <rect class="body cool" x="195" y="42" width="40" height="40" rx="8"/><text x="215" y="62">2</text>
+
+            <text class="lbl" x="130" y="128">✗ TWO PIECES</text>
+            <line class="t" x1="25" y1="178" x2="95" y2="178"/>
+            <line class="t" x1="165" y1="178" x2="235" y2="178"/>
+            <line class="x" x1="121" y1="178" x2="139" y2="178" stroke-dasharray="4 5"/>
+            <line class="x" x1="123" y1="167" x2="137" y2="189"/><line class="x" x1="137" y1="167" x2="123" y2="189"/>
+            <rect class="ok" x="2" y="155" width="46" height="46" rx="9"/><rect class="ok" x="72" y="155" width="46" height="46" rx="9"/>
+            <rect class="ok" x="142" y="155" width="46" height="46" rx="9"/><rect class="ok" x="212" y="155" width="46" height="46" rx="9"/>
+            <rect class="body cool" x="8" y="161" width="34" height="34" rx="7"/><text x="25" y="178">1</text>
+            <rect class="body cool" x="78" y="161" width="34" height="34" rx="7"/><text x="95" y="178">1</text>
+            <rect class="body cool" x="148" y="161" width="34" height="34" rx="7"/><text x="165" y="178">1</text>
+            <rect class="body cool" x="218" y="161" width="34" height="34" rx="7"/><text x="235" y="178">1</text>
+          </svg>
+          <p class="note">A ring turns green when its number is met. Green everywhere isn't enough: you must be able to trace a path from <b>every node to every other</b>. Two 1s joined to each other close off a tiny island, so that's usually a trap.</p>
+        </div>
+
+        <div class="slide">
+          <h3>Straight, unblocked, no crossing</h3>
+          <p class="sd">Tethers run <b>across or down</b> to the next node in line. They can't jump over a node, and they <b>can't cross</b> another tether.</p>
+          <svg class="diagram" viewBox="0 0 260 150" aria-hidden="true">
+            <line class="t" x1="40" y1="75" x2="220" y2="75"/>
+            <line class="x" x1="130" y1="22" x2="130" y2="128" stroke-dasharray="8 8"/>
+            <line class="x" x1="112" y1="57" x2="148" y2="93"/><line class="x" x1="148" y1="57" x2="112" y2="93"/>
+            <circle class="body warm" cx="40" cy="75" r="22"/><text x="40" y="75">1</text>
+            <circle class="body warm" cx="220" cy="75" r="22"/><text x="220" y="75">1</text>
+            <rect class="body cool" x="110" y="0" width="40" height="40" rx="8"/><text x="130" y="20">1</text>
+            <rect class="body cool" x="110" y="110" width="40" height="40" rx="8"/><text x="130" y="130">1</text>
+          </svg>
+        </div>
+
+        <div class="slide">
+          <h3>Colours set the options</h3>
+          <p class="sd">Two nodes of the <b>same colour</b> can share a single or a double tether. A <b>warm and a cool</b> node can only share a <b>double</b>, or nothing.</p>
+          <svg class="diagram" viewBox="0 0 260 170" aria-hidden="true">
+            <text class="lbl" x="130" y="12">SAME COLOUR</text>
+            <line class="t" x1="30" y1="48" x2="100" y2="48"/>
+            <circle class="body warm" cx="30" cy="48" r="17"/><circle class="body warm" cx="100" cy="48" r="17"/>
+            <line class="t" x1="160" y1="42" x2="230" y2="42"/><line class="t" x1="160" y1="54" x2="230" y2="54"/>
+            <rect class="body cool" x="145" y="33" width="30" height="30" rx="6"/><rect class="body cool" x="215" y="33" width="30" height="30" rx="6"/>
+            <text class="lbl" x="130" y="98">WARM + COOL</text>
+            <line class="t" x1="30" y1="135" x2="100" y2="135" opacity=".35"/>
+            <line class="x" x1="55" y1="122" x2="75" y2="148"/><line class="x" x1="75" y1="122" x2="55" y2="148"/>
+            <circle class="body warm" cx="30" cy="135" r="17"/><rect class="body cool" x="85" y="120" width="30" height="30" rx="6"/>
+            <line class="t" x1="160" y1="129" x2="230" y2="129"/><line class="t" x1="160" y1="141" x2="230" y2="141"/>
+            <circle class="body warm" cx="160" cy="135" r="17"/><rect class="body cool" x="215" y="120" width="30" height="30" rx="6"/>
+          </svg>
+          <p class="note">So an odd number means at least one single tether to a node of the same colour.</p>
+        </div>
+
+        <div class="slide">
+          <h3>Beat par</h3>
+          <div class="facts">
+            <div class="f"><div class="k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 10.5h9M7.5 13.5h9"/></svg></div><div class="v"><b>Tap or drag</b>Drag from a node toward its neighbour, or tap the gap between them. Each tap cycles the pair: single, double, none.</div></div>
+            <div class="f"><div class="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4"/><path d="M4 5h12l-3 4 3 4H4"/></svg></div><div class="v"><b>Par</b>The fewest taps that build today's network. Every change counts as a move, Undo included.</div></div>
+            <div class="f"><div class="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div><div class="v"><b>Hint</b>Points out a wrong tether, or the next one you can work out. Each hint adds 1 to your score.</div></div>
+          </div>
+        </div>
+
+        <div class="deck-nav">
+          <div class="dots" id="deckDots"></div>
+          <button id="deckNext" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win -->
+  <div class="modal" id="winModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win">
+        <h2 id="winTitle">Connected</h2>
+        <div class="grade" id="grade"></div>
+        <div class="score" id="winMoves"></div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="winstats">
+          <div class="srow four">
+            <div class="scell"><b id="stPlayed">0</b><span>Played</span></div>
+            <div class="scell"><b id="stWin">0</b><span>Win %</span></div>
+            <div class="scell"><b id="stStreak">0</b><span>Streak</span></div>
+            <div class="scell"><b id="stMax">0</b><span>Max streak</span></div>
+          </div>
+          <div class="sdist" id="stDist"></div>
+        </div>
+        <div class="next-page" id="winNext"><span class="nl">Next network in</span><b class="nt" id="countdown"></b></div>
+        <div class="win-more-games">
+          <span class="nl">Keep playing</span>
+          <div class="win-more-games-row">
+            <a class="win-game-link" href="https://akashramsankar.github.io/Tumbler/" target="_blank" rel="noopener">Tumbler<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>
+            <a class="win-game-link" href="https://akashramsankar.github.io/currents/" target="_blank" rel="noopener">Currents<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>
+            <a class="win-game-link" href="https://akashramsankar.github.io/TypeSet/" target="_blank" rel="noopener">Typeset<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>
+            <a class="win-game-link" href="https://akashramsankar.github.io/pathword/" target="_blank" rel="noopener">Pathword<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>
+            <a class="win-game-link" href="https://akashramsankar.github.io/Cascade/" target="_blank" rel="noopener">Cascade<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>
+            <a class="win-game-link" href="https://akashramsankar.github.io/fulcrum/" target="_blank" rel="noopener">Fulcrum<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></a>
+          </div>
+        </div>
+        <div class="share" id="share"></div>
+        <button id="copyBtn" type="button">Share result</button>
+        <div id="lbJoin" hidden>
+          <div class="lb-msg" id="lbJoinMsg"></div>
+          <button id="lbJoinOpen" class="secondary" type="button">Today's leaderboard</button>
+        </div>
+        <button id="retryBtn" class="secondary" type="button">Try for par</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="modal" id="lbModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close leaderboard" title="Close leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win lb">
+        <h2>Leaderboard</h2>
+        <div class="lb-tabs" role="tablist" aria-label="Leaderboard day">
+          <button class="lb-tab on" type="button" role="tab" data-ago="0" aria-selected="true">Today</button>
+          <button class="lb-tab" type="button" role="tab" data-ago="1" aria-selected="false">Yesterday</button>
+        </div>
+        <div class="arch-sub" id="lbSub"></div>
+        <div class="lb-list" id="lbList"></div>
+        <div class="lb-msg" id="lbYou"></div>
+        <button class="secondary" type="button" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name card -->
+  <div class="modal" id="nameModal">
+    <div class="win-wrap">
+      <button class="x-close" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="win nameplate">
+        <div class="rsub">Today's leaderboard</div>
+        <h2 id="nameTitle">Sign your network</h2>
+        <div class="ntext" id="nameText"></div>
+        <div class="lb-row you npreview" id="namePreview">
+          <span class="lr">#</span><span class="ln"></span><span class="lm"></span><span class="ls"></span><span class="lt"></span>
+        </div>
+        <form id="nameForm" novalidate>
+          <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="nickname" autocapitalize="words"
+                 spellcheck="false" enterkeyhint="done" aria-label="Your name for the leaderboard" />
+          <button type="submit" id="nameSave">Post to leaderboard</button>
+        </form>
+        <button id="nameSkip" class="secondary" type="button" data-close>Not now</button>
+        <div class="nfoot">Shown to everyone on the board. You can change it any time.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today: the game's front page. The board waits behind it; Play starts the clock. -->
+  <div class="modal today" id="readyModal">
+    <div class="today-page">
+      <div class="today-top">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">T</span><span class="brand-name">Tether</span></div>
+        <nav class="today-tools">
+          <button class="k-ib" type="button" data-proxy="helpBtn" aria-label="How to play" title="How to play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg>
+          </button>
+          <button class="k-ib" type="button" data-proxy="statsBtn" aria-label="Statistics" title="Statistics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+          </button>
+          <button class="k-ib k-theme" type="button" data-proxy="themeBtn" aria-label="Switch theme" title="Theme">
+            <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          </button>
+        </nav>
+      </div>
+
+      <section class="today-hero">
+        <div class="hero-meta">
+          <span class="k-chip" id="readyChip"></span>
+          <span class="hero-diff" id="readySub"></span>
+        </div>
+        <h2 id="readyTitle">Today's network</h2>
+        <div class="hero-body">
+          <svg class="hero-teaser" width="126" height="86" viewBox="0 0 126 86" aria-hidden="true">
+            <path d="M22 26H100M22 34H100" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 30V70" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="30" r="13" style="fill:var(--warm)" stroke="currentColor" stroke-width="2.5"/>
+            <rect x="88" y="18" width="24" height="24" rx="5" style="fill:var(--cool)" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="22" cy="70" r="11" style="fill:var(--warm)" stroke="currentColor" stroke-width="2.5"/>
+          </svg>
+          <div class="hero-facts" id="readyFacts"></div>
+        </div>
+        <button class="k-btn primary" id="readyStart" type="button">Play</button>
+        <div class="hero-note" id="readyText"></div>
+      </section>
+
+      <button class="today-extra" type="button" data-proxy="helpBtn">
+        <span class="te-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><rect x="16.5" y="9.5" width="5" height="5" rx="1"/><path d="M7.5 10.5h9M7.5 13.5h9"/></svg></span>
+        <span class="te-body"><span class="te-title">Warm + cool = double only</span><span class="te-desc">Same colours can take a single or a double</span></span>
+        <svg class="te-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="today-streak">
+        <span class="streak-pill" id="tdStreak"></span>
+        <span class="today-links">
+          <button class="k-link" type="button" data-proxy="lbBtn">Leaderboard</button>
+          <button class="k-link" type="button" data-proxy="calBtn">Archive</button>
+        </span>
+      </div>
+      <div class="today-days" id="tdDays"></div>
+
+      <div class="today-more">
+        <span class="k-label">More from the workshop</span>
+        <div class="more-row">
+          <a class="more-game" href="https://akashramsankar.github.io/TypeSet/" target="_blank" rel="noopener"><span class="more-mark" style="--m:#FFC83D">T</span>Typeset</a>
+          <a class="more-game" href="https://akashramsankar.github.io/currents/" target="_blank" rel="noopener"><span class="more-mark" style="--m:#6E9BFF">C</span>Currents</a>
+          <a class="more-game" href="https://akashramsankar.github.io/Tumbler/" target="_blank" rel="noopener"><span class="more-mark" style="--m:#FF7AB6">T</span>Tumbler</a>
+          <a class="more-game" href="https://akashramsankar.github.io/Cascade/" target="_blank" rel="noopener"><span class="more-mark" style="--m:#2EC4B6">C</span>Cascade</a>
+          <a class="more-game" href="https://akashramsankar.github.io/pathword/" target="_blank" rel="noopener"><span class="more-mark" style="--m:#A78BFA">P</span>Pathword</a>
+          <a class="more-game" href="https://akashramsankar.github.io/fulcrum/" target="_blank" rel="noopener"><span class="more-mark" style="--m:#B8E04A">F</span>Fulcrum</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading"><span id="loadingText">Laying out today's network…</span></div>
+
+  <script>
+    // Theme toggle (display only). Unset = follow the OS; the button flips
+    // between light and dark from whatever is currently showing.
+    function currentTheme(){
+      var forced=document.documentElement.getAttribute("data-theme");
+      if(forced==="dark"||forced==="light") return forced;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function applyThemeMeta(){
+      var dark=currentTheme()==="dark";
+      var btn=document.getElementById("themeBtn");
+      if(btn) btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
+        m.setAttribute("content", dark ? "#14130F" : "#FFE9D8");
+      });
+    }
+    function toggleTheme(){
+      var next=currentTheme()==="dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try{ localStorage.setItem("tetherTheme", next); }catch(e){}
+      applyThemeMeta();
+    }
+    document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+    applyThemeMeta();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyThemeMeta);
+  </script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+<script src="js/workshop-games.js"></script>
+</body>
+</html>

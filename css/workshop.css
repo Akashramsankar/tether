@@ -1,0 +1,378 @@
+/* Workshop kit: the shared look for Typeset, Currents, Tumbler, Cascade, Fulcrum and Pathword.
+
+   Load it after the game's own stylesheet. It re-points the shared theme tokens
+   (paper, ink, accent…) at the kit and restyles the parts every game has: the
+   board header, cards, stats row, toolbar, modals, toast, coach card and the
+   Today screen. Each game sets two colours on :root before this file:
+
+     --game       its signature fill (buttons, picked tiles, streak days)
+     --game-tint  the page ground behind everything
+
+   Everything with a fill of --game uses --on-game (always dark ink) for text,
+   because the game colours are light and stay light in dark mode.
+
+   Frame vs board: the frame (cards, buttons, modals) gets a 2.5px ink outline
+   and a hard 5px shadow. Board pieces get 2px and a 2px drop, so play reads
+   first. In dark mode outlines turn paper-coloured and shadows take the game
+   colour. Keep this file identical in every repo; game-specific rules belong
+   in the game's own stylesheet. */
+
+:root{
+  --k-ink:#17140F;
+  --k-paper:#FFFDF8;
+  --on-game:#17140F;
+  --shadow-c:#17140F;
+  --k-line:2.5px;
+
+  --font-display:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-ui:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-label:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --paper:var(--game-tint); --card:var(--k-paper); --surface:var(--k-paper); --surface-2:#F3ECDD;
+  --ink:#17140F; --ink-soft:#2E2A23; --ink-muted:#4A453D; --ink-faint:#6B655B;
+  --rule:#17140F; --rule-strong:#17140F; --rule-faint:rgba(23,20,15,.18);
+  --accent:#17140F; --accent-ink:#17140F; --accent-soft:var(--game-tint); --accent-solid:var(--game);
+  --path-bg:var(--game); --path-ink:var(--on-game);
+  --hover:rgba(23,20,15,.06);
+  --radius:12px;
+  --shadow-card:5px 5px 0 var(--shadow-c);
+}
+
+/* Dark: same tokens, flipped. Outlines go paper-coloured, hard shadows take the game colour. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#14130F; --card:#22201B; --surface:#22201B; --surface-2:#2A2722;
+    --ink:#F4EEE2; --ink-soft:#DDD6C8; --ink-muted:#B5AD9F; --ink-faint:#968F82;
+    --rule:#EDE6D8; --rule-strong:#EDE6D8; --rule-faint:rgba(237,230,216,.22);
+    --accent:#EDE6D8; --accent-ink:#F4EEE2; --accent-soft:color-mix(in srgb, var(--game) 22%, #14130F);
+    --shadow-c:var(--game);
+    --hover:rgba(255,255,255,.08);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#14130F; --card:#22201B; --surface:#22201B; --surface-2:#2A2722;
+  --ink:#F4EEE2; --ink-soft:#DDD6C8; --ink-muted:#B5AD9F; --ink-faint:#968F82;
+  --rule:#EDE6D8; --rule-strong:#EDE6D8; --rule-faint:rgba(237,230,216,.22);
+  --accent:#EDE6D8; --accent-ink:#F4EEE2; --accent-soft:color-mix(in srgb, var(--game) 22%, #14130F);
+  --shadow-c:var(--game);
+  --hover:rgba(255,255,255,.08);
+}
+
+body{background:var(--paper); border-top:none; font-family:var(--font-ui);}
+
+/* ---------- Shared bits ---------- */
+.k-label{font-family:var(--font-label); font-weight:700; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-muted);}
+.k-chip{display:inline-flex; align-items:center; gap:6px; font-family:var(--font-label); font-weight:700; font-size:.68rem;
+  letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border:2px solid var(--rule); border-radius:999px; color:var(--ink); white-space:nowrap;}
+.k-ib{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0;
+  border:2px solid var(--rule); border-radius:12px; background:var(--card); color:var(--ink);
+  box-shadow:2px 2px 0 var(--shadow-c); cursor:pointer; font-family:var(--font-display); font-weight:800; font-size:1.1rem;
+  transition:transform .08s ease, box-shadow .08s ease;}
+.k-ib:active{transform:translate(2px,2px); box-shadow:none;}
+.k-ib svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;}
+.k-theme .ico-moon{display:none;}
+:root[data-theme="dark"] .k-theme .ico-sun{display:none;}
+:root[data-theme="dark"] .k-theme .ico-moon{display:inline-block;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .k-theme .ico-sun{display:none;}
+  :root:not([data-theme="light"]) .k-theme .ico-moon{display:inline-block;}
+}
+.k-btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:54px; padding:0 22px;
+  border:var(--k-line) solid var(--rule); border-radius:999px; background:var(--card); color:var(--ink);
+  font-family:var(--font-display); font-weight:800; font-size:1.15rem; letter-spacing:-.005em; cursor:pointer; text-decoration:none;
+  box-shadow:4px 4px 0 var(--shadow-c); transition:transform .08s ease, box-shadow .08s ease;}
+.k-btn:active:not(:disabled){transform:translate(4px,4px); box-shadow:0 0 0 var(--shadow-c);}
+.k-btn.primary{background:var(--game); color:var(--on-game); border-color:var(--k-ink);}
+:root[data-theme="dark"] .k-btn.primary{box-shadow:4px 4px 0 #000;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .k-btn.primary{box-shadow:4px 4px 0 #000;} }
+.k-link{background:none; border:none; padding:6px 2px; color:var(--ink); font:inherit; font-weight:800; font-size:.9rem; text-decoration:underline; text-underline-offset:3px; cursor:pointer;}
+
+/* ---------- Board header: back · name · number · · timer · help ---------- */
+header{display:flex; align-items:center; gap:10px; width:100%; max-width:420px; text-align:left;
+  padding:12px 0 2px; margin-top:var(--safe-top-inset,0px); border-bottom:none; position:relative;}
+header h1{font-family:var(--font-display); font-size:1.5rem; font-weight:800; letter-spacing:-.02em; line-height:1; margin:0;}
+header .sub{display:none;}
+header .sub.meta{display:block; margin:0; font-family:var(--font-label); font-size:.7rem; font-weight:700; letter-spacing:.06em;
+  color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; text-transform:uppercase;}
+header .k-timer{margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 12px; flex:none;
+  border:2px solid var(--rule); border-radius:999px; background:var(--card); color:var(--ink);
+  font-weight:800; font-size:1rem; font-variant-numeric:tabular-nums;}
+header .k-timer svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+/* The old corner buttons stay in the DOM (the game's code listens on them) but
+   live on the Today screen now; only ? stays in the board header. */
+header .cal-btn, header .stats-btn, header .theme-btn, header .lb-btn, header .games-btn{display:none!important;}
+header .help-btn{position:static; order:10;}
+header:not(:has(.k-timer)) .help-btn{margin-left:auto;}
+
+/* ---------- Cards, stats, toolbar ---------- */
+.card{background:var(--card); border:var(--k-line) solid var(--rule); border-radius:18px; box-shadow:var(--shadow-card);}
+.stats{background:var(--card); border:var(--k-line) solid var(--rule); border-radius:14px; box-shadow:3px 3px 0 var(--shadow-c); padding:10px 4px;}
+.stats .stat + .stat{border-left:2px solid var(--rule);}
+.stat .v{font-family:var(--font-display); font-weight:800; font-size:1.55rem;}
+.stat .l, .clue-label, .difficulty, .pv span, .winstats .scell span, .next-page .nl, .win-more-games .nl,
+.coach .ct, .coach .cp, .ready .rsub, .nameplate .rsub, .lb-row .ln small, .arch-row .atoday, .gauge, .tiers{
+  font-family:var(--font-label); letter-spacing:.06em;}
+.stat .l, .clue-label, .pv span, .winstats .scell span{color:var(--ink);}
+.difficulty .stars{color:var(--ink);}
+
+button.act{height:46px; border:var(--k-line) solid var(--rule); background:var(--card); color:var(--ink);
+  font-family:var(--font-display); font-weight:800; font-size:.98rem; box-shadow:3px 3px 0 var(--shadow-c);
+  transition:transform .08s ease, box-shadow .08s ease, background .15s;}
+button.act:hover:not(:disabled){border-color:var(--rule); background:var(--card);}
+button.act:active:not(:disabled){transform:translate(3px,3px); box-shadow:none;}
+button.act svg{stroke-width:2.2;}
+button.act.on{background:var(--game); color:var(--on-game); border-color:var(--k-ink);}
+button.act:disabled{opacity:.45; box-shadow:none;}
+button.act.hint-lane{border-color:var(--rule); box-shadow:3px 3px 0 var(--shadow-c), 0 0 0 4px #FFC83D;}
+
+.hint{color:var(--ink-muted);}
+.hint b{color:var(--ink);}
+
+.toast{background:var(--ink); color:var(--card); border:2px solid var(--ink); border-radius:12px; font-weight:700;
+  box-shadow:3px 3px 0 var(--shadow-c);}
+:root[data-theme="dark"] .toast:not(.bad){color:#14130F;}
+.toast.bad{border-color:var(--k-ink);}
+
+/* ---------- Modals ---------- */
+.modal{background:rgba(23,20,15,.55);}
+.win{background:var(--card); border:var(--k-line) solid var(--rule); border-radius:20px; box-shadow:6px 6px 0 var(--shadow-c);}
+.win h2{font-family:var(--font-display); font-weight:800; letter-spacing:-.02em;}
+.x-close{width:36px; height:36px; border:2px solid var(--rule); border-radius:10px; background:var(--card); color:var(--ink);}
+.x-close:hover{background:var(--card); color:var(--ink);}
+.x-close svg{width:14px; height:14px; stroke-width:2.6;}
+.win button:not(.arch-row):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card){border:var(--k-line) solid var(--k-ink); background:var(--game); color:var(--on-game);
+  font-family:var(--font-display); font-weight:800; font-size:1.02rem; box-shadow:4px 4px 0 var(--k-ink);
+  transition:transform .08s ease, box-shadow .08s ease;}
+.win button:not(.arch-row):not(.secondary):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):hover{background:var(--game);}
+.win button:not(.arch-row):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):active{transform:translate(4px,4px); box-shadow:none;}
+.win button.secondary:not(.arch-row):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card){background:var(--card); color:var(--ink); border-color:var(--rule); box-shadow:4px 4px 0 var(--shadow-c);}
+.win button.secondary:not(.arch-row):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):hover{background:var(--card);}
+:root[data-theme="dark"] .win button:not(.arch-row):not(.secondary):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card){box-shadow:4px 4px 0 #000;}
+:root[data-theme="dark"] .win button.secondary:not(.arch-row):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):hover{background:var(--card);}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .win button:not(.arch-row):not(.secondary):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card){box-shadow:4px 4px 0 #000;}
+  :root:not([data-theme="light"]) .win button:not(.arch-row):not(.secondary):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):hover{background:var(--game);}
+  :root:not([data-theme="light"]) .win button.secondary:not(.arch-row):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):hover{background:var(--card);}
+}
+:root[data-theme="dark"] .win button:not(.arch-row):not(.secondary):not(.lb-tab):not(.lnk):not(.week-card):not(.game-card):hover{background:var(--game);}
+.win .grade{border:2px solid var(--k-ink); color:var(--on-game)!important; background:var(--game)!important; font-family:var(--font-label); font-size:.8rem; padding:6px 14px;
+  box-shadow:3px 3px 0 var(--k-ink); transform:rotate(-3deg);}
+.win .score, .next-page .nt{font-family:var(--font-display);}
+.winstats, .next-page, .win-more-games{border-top:2px solid var(--rule);}
+.winstats .sdist .gd .gb{background:var(--ink-faint); color:var(--card); border-radius:6px;}
+.winstats .sdist .gd.cur .gb{background:var(--game); color:var(--on-game); border:2px solid var(--k-ink);}
+/* Share preview in the kit's label face (it was the system code font), slightly heavier and tighter so it reads like the labels */
+.share{background:var(--surface-2); border:2px solid var(--rule); border-radius:12px;
+  font-family:var(--font-label); font-weight:500; font-size:.8rem; letter-spacing:.01em; line-height:1.55; overflow-wrap:anywhere;}
+.win-game-link, .game-card, .win .arch-row, .lb-row, .facts .f, .trail span{border:2px solid var(--rule); box-shadow:2px 2px 0 var(--shadow-c);}
+.win-more-games-row{display:flex!important; flex-wrap:wrap; justify-content:center; gap:8px!important;}
+.win-game-link{flex:0 0 auto!important; width:auto!important; height:auto!important; padding:6px 12px!important; border-radius:999px!important;
+  background:var(--card); color:var(--ink); font-weight:800; font-size:.9rem;}
+.win-game-link:hover, .game-card:hover, .win .arch-row:hover{border-color:var(--rule); background:var(--card);}
+.game-card{background:var(--card);}
+.game-card-mark{background:var(--game); color:var(--on-game); border:2px solid var(--k-ink);}
+.game-card-title{font-family:var(--font-display);}
+.win .arch-row{background:var(--card);}
+.win .arch-row.current, .lb-row.you{background:var(--game-tint); border-color:var(--rule);}
+:root[data-theme="dark"] .win .arch-row.current, :root[data-theme="dark"] .lb-row.you{background:var(--accent-soft);}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .win .arch-row.current, :root:not([data-theme="light"]) .lb-row.you{background:var(--accent-soft);}
+}
+.arch-row .an, .lb-row .lr, .lb-row .ls{font-family:var(--font-display); color:var(--ink);}
+.arch-row .atoday{border:2px solid var(--rule); color:var(--ink);}
+.lb-tabs{border-bottom:2px solid var(--rule);}
+.win button.lb-tab.on:not(.arch-row){color:var(--ink); border-bottom:4px solid var(--game);}
+.facts .f{background:var(--card);}
+.facts .k, .slide .sic{color:var(--ink);}
+.win .dots button.on, .win .dots button.on:hover{background:var(--ink);}
+.nameplate input{border:2px solid var(--rule); background:var(--card); font-family:var(--font-display);}
+.nameplate input:focus{border-color:var(--rule); box-shadow:0 0 0 4px var(--game);}
+
+/* ---------- Coach card ---------- */
+.coach{border:var(--k-line) solid var(--rule); border-radius:16px; box-shadow:5px 5px 0 var(--shadow-c);}
+.coach .ct{color:var(--ink);}
+.coach .next{background:var(--game); color:var(--on-game); border:2px solid var(--k-ink); font-weight:800;}
+.coach .next:hover{background:var(--game);}
+.coach .skip{border:2px solid var(--rule); color:var(--ink); font-weight:800;}
+:root[data-theme="dark"] .coach .next:hover{background:var(--game);}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .coach .next:hover{background:var(--game);} }
+
+/* ---------- Today screen ----------
+   The old ready card, grown into the game's front page: the board waits behind
+   it, and Play starts the clock. It sits under the other modals so How to play,
+   Stats and the archive open on top of it. */
+.modal.today{z-index:900; background:var(--paper)!important; padding:0; display:none; overflow-y:auto; align-items:flex-start;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;}
+.modal.today.show{display:block;}
+.today-page{width:100%; max-width:430px; margin:0 auto; min-height:100%; box-sizing:border-box;
+  padding:calc(14px + var(--safe-top-inset,0px)) 20px 28px; display:flex; flex-direction:column; gap:18px; color:var(--ink);}
+.today-top{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px;}
+.brand{display:flex; align-items:center; gap:10px; min-width:0;}
+.brand-mark{width:38px; height:38px; flex:none; display:flex; align-items:center; justify-content:center; border:var(--k-line) solid var(--k-ink);
+  border-radius:10px; background:var(--game); color:var(--on-game); box-shadow:2px 2px 0 var(--shadow-c);
+  font-family:var(--font-display); font-weight:800; font-size:1.35rem;}
+.brand-name{font-family:var(--font-display); font-weight:800; font-size:1.65rem; letter-spacing:-.02em;}
+.today-tools{display:flex; gap:8px;}
+.today-hero{background:var(--card); border:var(--k-line) solid var(--rule); border-radius:18px; box-shadow:var(--shadow-card);
+  padding:20px; display:flex; flex-direction:column; gap:14px;}
+.hero-meta{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.hero-diff{font-size:.9rem; font-weight:700; white-space:nowrap;}
+.hero-diff .stars{letter-spacing:1px; color:var(--ink);}
+.today-hero h2{margin:0; font-family:var(--font-display); font-size:2.35rem; font-weight:800; line-height:1; letter-spacing:-.025em; color:var(--ink);}
+.hero-body{display:flex; align-items:center; gap:18px;}
+.hero-teaser{flex:none;}
+.hero-facts{display:flex; flex-direction:column; gap:8px; font-size:.95rem; line-height:1.3; color:var(--ink);}
+.hero-facts span{display:block;}
+.hero-facts b{font-weight:800;}
+.hero-note{margin-top:-4px; font-size:.85rem; line-height:1.35; color:var(--ink-muted); text-align:center;}
+.hero-note:empty{display:none;}
+.today-links{display:flex; gap:14px;}
+.today-extra{display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; text-align:left; cursor:pointer;
+  background:var(--card); border:2px solid var(--rule); border-radius:14px; box-shadow:3px 3px 0 var(--shadow-c);
+  color:var(--ink); font:inherit; text-decoration:none; transition:transform .08s ease, box-shadow .08s ease;}
+.today-extra:active{transform:translate(3px,3px); box-shadow:none;}
+.today-extra .te-icon{width:40px; height:40px; flex:none; display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--k-ink); border-radius:10px; background:var(--game); color:var(--on-game);}
+.today-extra svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round;}
+.today-extra .te-body{display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;}
+.today-extra .te-title{font-weight:800; font-size:1rem;}
+.today-extra .te-desc{font-size:.82rem; color:var(--ink-muted); line-height:1.3;}
+.today-extra .te-go{width:20px; height:20px; stroke-width:2.4;}
+.today-streak{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.streak-pill{display:inline-flex; align-items:center; gap:6px; padding:5px 12px 5px 8px; border:2px solid var(--k-ink); border-radius:999px;
+  background:var(--game); color:var(--on-game); font-weight:800; font-size:.9rem;}
+.streak-pill svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+.streak-pill.cold{background:var(--card); color:var(--ink); border-color:var(--rule);}
+.today-days{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; margin-top:-8px;}
+.day{display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 0 9px; background:var(--card); color:var(--ink);
+  border:2px solid var(--rule); border-radius:12px; box-shadow:2px 2px 0 var(--shadow-c); min-width:0; font:inherit; cursor:pointer;
+  transition:transform .08s ease, box-shadow .08s ease;}
+button.day:active{transform:translate(2px,2px); box-shadow:none;}
+.day.none{visibility:hidden;}
+.day .dl{font-family:var(--font-label); font-weight:700; font-size:.62rem; letter-spacing:.06em; text-transform:uppercase;}
+.day .dd{width:30px; height:30px; box-sizing:border-box; border-radius:50%; border:2px solid var(--k-ink); display:flex; align-items:center; justify-content:center;
+  background:var(--game); color:var(--on-game);}
+.day .dd svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+.day .dt{font-size:.76rem; font-weight:700; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 2px;}
+.day.today{background:var(--game); color:var(--on-game); border-color:var(--k-ink);}
+.day.today .dd{background:var(--k-paper); border-style:dashed;}
+.day.today.won .dd{border-style:solid;}
+.day.today .dt{font-weight:800;}
+.day.miss .dd{background:transparent; border:2px dashed var(--ink-faint); color:var(--ink-muted);}
+.day.miss .dd svg{width:14px; height:14px;}
+.day.miss .dt{color:var(--ink-muted);}
+.today-more{display:flex; flex-direction:column; gap:10px;}
+.more-row{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px;}
+.more-game{display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--ink); text-decoration:none; font-size:.74rem; font-weight:700; min-width:0;}
+.more-mark{width:46px; height:46px; display:flex; align-items:center; justify-content:center; border:2px solid var(--k-ink); border-radius:12px;
+  background:var(--m); color:var(--on-game); box-shadow:2px 2px 0 var(--shadow-c); font-family:var(--font-display); font-weight:800; font-size:1.25rem;
+  transition:transform .08s ease, box-shadow .08s ease;}
+.more-game:active .more-mark{transform:translate(2px,2px); box-shadow:none;}
+
+/* ---------- "New game" banner ---------- */
+.new-game-banner{background:var(--card)!important; border:2px solid var(--rule)!important; border-radius:14px!important; box-shadow:3px 3px 0 var(--shadow-c);}
+.ngb-link{color:var(--ink)!important; font-weight:600;}
+.ngb-link svg{color:var(--ink)!important;}
+.ngb-tag{background:var(--game)!important; color:var(--on-game)!important; border:1.5px solid var(--k-ink); font-family:var(--font-label);}
+
+/* ---------- Phones ----------
+   Below ~380px the header rows didn't fit: the game name ran under the Today
+   buttons, the board header pushed ? off-screen and squeezed the puzzle number
+   to a sliver, and the difficulty spilled out of the hero. Names scale with the
+   screen, rows tighten, the hero's meta row wraps, and the board header drops
+   the number (it's on the Today page and in the archive). */
+.brand{min-width:0;}
+.brand-name{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(1.2rem, 6.2vw, 1.65rem);}
+.hero-meta{flex-wrap:wrap; row-gap:8px;}
+header h1{white-space:nowrap;}
+@media (max-width:380px){
+  .today-page{padding-left:16px; padding-right:16px; gap:16px;}
+  .today-tools{gap:6px;}
+  .today-tools .k-ib{width:40px; height:40px;}
+  .today-hero{padding:18px 16px;}
+  .hero-body{gap:14px;}
+  header{gap:8px;}
+  header .k-ib{width:40px; height:40px;}
+  header h1{font-size:1.3rem;}
+  header .sub.meta{display:none;}
+  header .k-timer{height:36px; padding:0 10px; font-size:.95rem;}
+}
+@media (max-width:359px){
+  .hero-body{flex-direction:column; align-items:flex-start;}
+  .brand-mark{width:34px; height:34px; font-size:1.2rem;}
+  header h1{font-size:1.18rem;}
+}
+
+/* ---------- Links between the games ----------
+   js/workshop-games.js dresses each link to another game with its icon tile
+   (the same drawing as its app icon) and today's status: a ✓ once solved,
+   otherwise today's puzzle number. */
+.wk-tile{display:block; flex:none; box-sizing:border-box; overflow:hidden; padding:0!important; background:var(--m)!important;
+  border:2px solid var(--k-ink)!important; border-radius:10px;}
+a .wk-tile svg{display:block!important; width:100%!important; height:100%!important; stroke:none!important; fill:none;}
+.wk-st{display:inline-flex; align-items:center; justify-content:center; font-family:var(--font-label); font-weight:700; font-size:.62rem;
+  letter-spacing:.03em; line-height:1; color:var(--ink-muted); white-space:nowrap;}
+.wk-st.done{color:var(--on-game); background:var(--m); border:1.5px solid var(--k-ink); border-radius:999px; padding:2px 7px;
+  font-family:var(--font-display); font-size:.72rem; font-weight:800;}
+
+/* Today page, "More from the workshop": five small cards in the row the letter marks used */
+.more-row{gap:6px;}
+.more-game.wk-card{gap:5px; padding:8px 1px 7px; background:var(--card); border:2px solid var(--rule); border-radius:12px;
+  box-shadow:2px 2px 0 var(--shadow-c); transition:transform .08s ease, box-shadow .08s ease;}
+.more-game.wk-card:active{transform:translate(2px,2px); box-shadow:none;}
+.more-game.wk-card:active .more-mark{transform:none; box-shadow:none;}
+.more-game.wk-card .more-mark{width:min(40px, 100%); height:auto; aspect-ratio:1; border-radius:10px; box-shadow:none;}
+.more-game.wk-card .wk-name{max-width:100%; font-size:clamp(.62rem, 3vw, .76rem); font-weight:800; letter-spacing:-.01em; white-space:nowrap;}
+.more-game.wk-card .wk-st{min-height:18px;}
+
+/* More games sheet */
+.game-card .wk-tile.game-card-mark{border-radius:12px;}
+.game-card-title .wk-st{margin-left:8px; vertical-align:2px;}
+
+/* Win screen */
+.win-game-link.wk-link{gap:7px; padding:5px 12px 5px 5px!important; justify-content:flex-start;}
+.wk-link .wk-mini{width:26px; height:26px; border-radius:8px; border-width:1.5px!important;}
+.wk-link .wk-name{font-weight:800;}
+.wk-link .wk-st.done{padding:1px 6px; font-size:.66rem;}
+
+/* Report-card nudges (js/workshop-games.js adds them): above the links on the
+   win screen, at the top of "More from the workshop" on the Today page, and in
+   the game's leaderboard sheet. Pips fill with each game played today. */
+.wk-nudge{display:flex; flex-direction:column; gap:8px; margin:0 0 10px; padding:10px 10px 10px 12px; text-align:left;
+  background:var(--card); border:2px solid var(--rule); border-radius:12px; box-shadow:2px 2px 0 var(--shadow-c); color:var(--ink);}
+a.wk-nudge, .wk-nudge-main{display:flex; flex-direction:row; align-items:center; gap:10px; color:var(--ink); text-decoration:none;}
+a.wk-nudge{transition:transform .08s ease, box-shadow .08s ease;}
+a.wk-nudge:active{transform:translate(2px,2px); box-shadow:none;}
+.wk-pips{display:flex; flex-wrap:wrap; gap:4px; flex:none; max-width:64px;}
+.wk-pips i{width:12px; height:12px; box-sizing:border-box; border-radius:50%; border:2px dashed var(--ink-faint);}
+.wk-pips i.on{background:var(--m); border:2px solid var(--k-ink);}
+.wk-nudge-text{flex:1; min-width:0; font-size:.78rem; line-height:1.3; color:var(--ink-muted);}
+.wk-nudge-text b{display:block; color:var(--ink); font-size:.86rem; font-weight:800; letter-spacing:-.01em;}
+.wk-nudge-go{flex:none; display:inline-flex; align-items:center; font-family:var(--font-label); font-weight:700; font-size:.62rem;
+  letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;}
+.wk-nudge svg, .wk-next-btn svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; flex:none;}
+/* Win screen: one tap to the next game, in that game's colour */
+.wk-next-btn{display:flex; align-items:center; gap:8px; padding:5px 10px 5px 5px; border:2px solid var(--k-ink); border-radius:999px;
+  background:var(--m); color:var(--on-game); text-decoration:none; font-size:.8rem; line-height:1.2;
+  box-shadow:2px 2px 0 var(--k-ink); transition:transform .08s ease, box-shadow .08s ease;}
+.wk-next-btn:active{transform:translate(2px,2px); box-shadow:none;}
+.wk-next-btn .wk-mini{width:28px; height:28px; border-radius:8px; border-width:1.5px!important; background:var(--k-paper)!important;}
+.wk-next-text{flex:1; min-width:0;}
+.wk-next-text b{font-weight:800; font-size:.9rem;}
+/* The win that makes the board */
+.wk-nudge.wk-hot{border-color:var(--k-ink); background:#FFF0C2; box-shadow:3px 3px 0 var(--k-ink); animation:wk-pop .5s cubic-bezier(.2,1.6,.4,1) both;}
+.wk-nudge.wk-hot, .wk-nudge.wk-hot .wk-nudge-main, .wk-nudge.wk-hot .wk-nudge-text b{color:var(--k-ink);}
+.wk-nudge.wk-hot .wk-nudge-text{color:#4A453D;}
+@keyframes wk-pop{0%{transform:scale(.92);} 100%{transform:none;}}
+@media (prefers-reduced-motion:reduce){ .wk-nudge.wk-hot{animation:none;} }
+/* Today page: sits above the "More from the workshop" label */
+.wk-today{margin:0;}
+/* "Next" on the suggested game's card in the Today row */
+.more-game.wk-card.wk-next{border-color:var(--k-ink); box-shadow:2px 2px 0 var(--k-ink), 0 0 0 3px var(--m);}
+.wk-st.wk-st-next{color:var(--on-game); background:var(--m); border:1.5px solid var(--k-ink); border-radius:999px; padding:2px 7px;
+  font-size:.58rem; text-transform:uppercase; letter-spacing:.06em;}
+/* Leaderboard sheet */
+.wk-lbcard{margin:10px 0 0;}
+@media (max-width:359px){ .wk-nudge-go{font-size:0;} .wk-nudge-go svg{width:20px; height:20px;} }

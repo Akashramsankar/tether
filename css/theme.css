@@ -1,0 +1,88 @@
+/* Tether on the workshop kit: its two colours, then the board.
+   Loaded after css/workshop.css, which carries everything shared.
+
+   Polarity never rests on colour alone: warm nodes are orange circles, cool
+   nodes are blue rounded squares. */
+
+:root{
+  --game:#FF9A52; --game-tint:#FFE9D8;
+  --warm:#FF9A52; --cool:#62B6F0;
+  --met:#2F9E5E; --over:#F2603F; --hintc:#FFC83D;
+  --tether:var(--ink);
+}
+
+.stats{grid-template-columns:repeat(3,1fr);}
+.hero-teaser{width:110px; height:auto;}
+.hero-facts{font-size:.9rem;}
+
+/* ---------- Status card above the board ---------- */
+.status{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.status-line{font-family:var(--font-display); font-weight:700; font-size:1rem; line-height:1.35; min-height:1.4em; color:var(--ink);}
+.status-line .ph{font-family:var(--font-ui); font-weight:500; color:var(--ink-muted);}
+.status-line .bad{color:var(--over);}
+.status-line .ok{color:var(--met);}
+.status-line .gd{color:var(--ink); background:color-mix(in srgb, var(--hintc) 45%, transparent); padding:0 4px; border-radius:4px;}
+
+/* ---------- Board ---------- */
+.board-wrap{width:min(420px,100%); background:var(--card); border:var(--k-line) solid var(--rule); border-radius:18px;
+  box-shadow:var(--shadow-card); padding:8px; touch-action:none;}
+.board{display:block; width:100%; height:auto; aspect-ratio:1; touch-action:none; user-select:none; -webkit-user-select:none; cursor:pointer;}
+.board .dot{fill:var(--rule-faint);}
+.board .lane{stroke:var(--rule-faint); stroke-width:3; stroke-dasharray:2 9; stroke-linecap:round; fill:none; opacity:0; transition:opacity .15s;}
+.board .lane.on{opacity:1;}
+.board .lane.hint{opacity:1; stroke:var(--hintc); stroke-width:14; stroke-dasharray:none; opacity:.75; animation:lanepulse 1.1s ease-in-out infinite;}
+.board .lane.wrong{opacity:1; stroke:var(--over); stroke-width:14; stroke-dasharray:none; opacity:.55; animation:lanepulse 1.1s ease-in-out infinite;}
+@keyframes lanepulse{50%{opacity:.25;}}
+.board .teth line{stroke:var(--tether); stroke-width:6; stroke-linecap:round;}
+.board .teth.dbl line{stroke-width:5;}
+.board .teth.new line{animation:tethIn .22s ease-out both;}
+@keyframes tethIn{from{opacity:0;}}
+.board .teth.won line{stroke:var(--met);}
+.board .ghost line{stroke:var(--ink); stroke-width:4; stroke-dasharray:6 8; stroke-linecap:round; opacity:.55;}
+
+.board .node .body{stroke:var(--k-ink); stroke-width:3;}
+.board .node.warm .body{fill:var(--warm);}
+.board .node.cool .body{fill:var(--cool);}
+.board .node text{font-family:var(--font-display); font-weight:800; font-size:34px; fill:var(--k-ink); text-anchor:middle; dominant-baseline:central; pointer-events:none;}
+.board .node .ring{fill:none; stroke-width:5; opacity:0; transition:opacity .15s;}
+.board .node.met .ring{stroke:var(--met); opacity:1;}
+.board .node.over .ring{stroke:var(--over); opacity:1; animation:overpulse 1s ease-in-out infinite;}
+.board .node.sel .ring{stroke:var(--ink); opacity:1; stroke-dasharray:8 6; animation:none;}
+.board .node.hint .ring{stroke:var(--hintc); opacity:1; stroke-width:8;}
+@keyframes overpulse{50%{opacity:.35;}}
+.board .badge{pointer-events:none;}
+.board .badge circle, .board .badge rect{stroke:var(--k-ink); stroke-width:2.5;}
+.board .badge.ok circle{fill:var(--met);}
+.board .badge.ok path{stroke:#fff; stroke-width:4; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+.board .badge.over rect{fill:var(--over);}
+.board .badge.over text{font-family:var(--font-ui); font-weight:800; font-size:17px; fill:#fff; text-anchor:middle; dominant-baseline:central;}
+.board-wrap.shake{animation:shake .38s ease-in-out;}
+@keyframes shake{20%,60%{transform:translateX(-4px);}40%,80%{transform:translateX(4px);}}
+
+/* ---------- Legend under the board ---------- */
+.legend{display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; width:min(420px,100%);
+  font-family:var(--font-label); font-size:.66rem; letter-spacing:.05em; font-weight:700; color:var(--ink); text-transform:uppercase;}
+.legend span{display:inline-flex; align-items:center; gap:6px;}
+.legend i{display:inline-block; width:13px; height:13px; border:2px solid var(--k-ink);}
+.legend i.w{background:var(--warm); border-radius:50%;}
+.legend i.c{background:var(--cool); border-radius:3px;}
+.legend b{font-weight:800;}
+
+/* ---------- How-to-play diagrams ---------- */
+.diagram{width:min(260px,100%); height:auto;}
+.diagram .body{stroke:#17140F; stroke-width:3;}
+.diagram .warm{fill:var(--warm);}
+.diagram .cool{fill:var(--cool);}
+.diagram text{font-family:var(--font-display); font-weight:800; font-size:30px; fill:#17140F; text-anchor:middle; dominant-baseline:central;}
+.diagram .t{stroke:var(--ink); stroke-width:5; stroke-linecap:round;}
+.diagram .x{stroke:var(--over); stroke-width:5; stroke-linecap:round;}
+.diagram .ok{stroke:var(--met); stroke-width:5; fill:none;}
+.diagram .lbl{font-family:var(--font-label); font-size:15px; font-weight:700; fill:var(--ink);}
+
+/* the board's own ink tethers stay readable in dark mode */
+:root[data-theme="dark"] .board .node .body, :root[data-theme="dark"] .board .badge circle, :root[data-theme="dark"] .board .badge rect{stroke:#17140F;}
+
+/* Slide dots: the kit's modal-button rule outranks styles.css's dots, so pin them here */
+#deckDots button{width:9px; height:9px; padding:0; margin:0; border:none; border-radius:50%; box-shadow:none;
+  background:var(--rule-faint); transform:none;}
+#deckDots button.on{background:var(--ink); transform:scale(1.3);}
