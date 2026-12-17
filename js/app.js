@@ -292,8 +292,10 @@
 
   /* ---------------- Moves ----------------
      A tap cycles a pair through the counts its colours allow (single, double, none;
-     or double, none for warm + cool). Every change is a move, Undo included. A tether
-     that would cross another is refused and costs nothing. */
+     or double, none for warm + cool). Every tap is a move; Undo takes the last one
+     back, move and all, as in the other workshop games. Reset clears the board for
+     free (Undo brings it back). A tether that would cross another is refused and
+     costs nothing. */
   function shake() {
     const w = $('boardWrap');
     w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
@@ -320,7 +322,7 @@
   function apply(id, to, record) {
     game.vals[id] = to;
     game.moves++;
-    game.history.push(record);
+    game.history.push({ ...record, m: 1 });
     lastEdge = to > 0 ? id : -1;
     afterMove();
   }
@@ -338,13 +340,14 @@
     const h = game.history.pop();
     if (h.reset) game.vals = h.reset.slice();
     else game.vals[h.e] = h.from;
-    game.moves++; // every change counts
+    // takes back what the move cost (a reset cost nothing; saves from before `m` counted every tap)
+    game.moves = Math.max(0, game.moves - (h.m !== undefined ? h.m : h.reset ? 0 : 1));
     afterMove();
   }
   function resetBoard() {
     if (game.won) return;
     if (!game.vals.some((v) => v > 0)) return;
-    game.history.push({ reset: game.vals.slice() }); // Undo brings the board back
+    game.history.push({ reset: game.vals.slice(), m: 0 }); // Undo brings the board back, still free
     game.vals = game.vals.map(() => 0);
     afterMove();
     toast('Board cleared. Undo brings it back.');
