@@ -46,7 +46,7 @@ Classic bridges lets any pair hold 0, 1 or 2. Tether keeps that choice for same-
 
 ## Difficulty
 
-Mon/Tue Easy, Wed/Thu/Sat Medium, Fri/Sun Hard, as in Fulcrum. A board's tier comes from how a careful player would solve it (`logicSolve` in `js/engine.js`):
+Mon/Tue Easy, Wed/Thu/Sat Medium, Fri/Sun Hard, as in Fulcrum. Launch days 17–19 Dec 2026 are Easy whatever the weekday (`EASY_DAYS` in `js/engine.js`). A board's tier comes from how a careful player would solve it (`logicSolve` in `js/engine.js`):
 
 - **opening**: share of tethers a first scan of the empty board settles
 - **waves**: rounds of "this forces that"
