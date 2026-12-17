@@ -473,10 +473,10 @@
   }
   const TIERS = ['easy', 'medium', 'hard'];
 
-  // Launch days run Easy whatever the weekday, so new players start gently.
-  const EASY_DAYS = ['2026-12-17', '2026-12-18', '2026-12-19'];
+  // Launch days ramp up gently whatever the weekday: three Easy, then a Medium.
+  const LAUNCH = { '2026-12-17': 'easy', '2026-12-18': 'easy', '2026-12-19': 'easy', '2026-12-20': 'medium' };
   const difficultyFor = (dateKey) => {
-    if (EASY_DAYS.includes(dateKey)) return 'easy';
+    if (LAUNCH[dateKey]) return LAUNCH[dateKey];
     const [y, m, d] = dateKey.split('-').map(Number);
     return WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   };
@@ -508,7 +508,7 @@
   }
 
   /** Identifies the exact rule set: anything cached against an older fingerprint is stale. */
-  const fingerprint = () => `${VERSION}:${RULES}:${JSON.stringify(DIFFICULTY)}:${WEEK.join(',')}:${EASY_DAYS.join(',')}`;
+  const fingerprint = () => `${VERSION}:${RULES}:${JSON.stringify(DIFFICULTY)}:${WEEK.join(',')}:${JSON.stringify(LAUNCH)}`;
 
   return {
     VERSION, SIZE, RULESETS, RULES, DIFFICULTY, WEEK,
