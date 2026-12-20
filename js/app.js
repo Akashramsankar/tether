@@ -260,7 +260,7 @@
     $('moves').parentElement.classList.toggle('over', game.moves > puzzle.par);
     const done = game.won;
     $('undoBtn').disabled = done || !game.history.length;
-    $('resetBtn').disabled = done || !game.vals.some((v) => v > 0);
+    $('resetBtn').disabled = done || !canReset();
     $('hintBtn').disabled = done;
     $('hintBtn').title = game.hints ? `Hints used: ${game.hints} (each adds 1 to your score)` : 'Each hint adds 1 to your score';
     renderClock();
@@ -293,8 +293,8 @@
   /* ---------------- Moves ----------------
      A tap cycles a pair through the counts its colours allow (single, double, none;
      or double, none for warm + cool). Every tap is a move; Undo takes the last one
-     back, move and all, as in the other workshop games. Reset clears the board for
-     free (Undo brings it back). A tether that would cross another is refused and
+     back, move and all, as in the other workshop games. Reset clears the board
+     and the move count (Undo brings both back); hints and the clock stay. A tether that would cross another is refused and
      costs nothing. */
   function shake() {
     const w = $('boardWrap');
@@ -340,17 +340,18 @@
     const h = game.history.pop();
     if (h.reset) game.vals = h.reset.slice();
     else game.vals[h.e] = h.from;
-    // takes back what the move cost (a reset cost nothing; saves from before `m` counted every tap)
+    // takes back what the move cost (a reset's is negative: it gives back the moves it cleared; saves from before `m` counted every tap)
     game.moves = Math.max(0, game.moves - (h.m !== undefined ? h.m : h.reset ? 0 : 1));
     afterMove();
   }
+  const canReset = () => game.moves > 0 || game.vals.some((v) => v > 0);
   function resetBoard() {
-    if (game.won) return;
-    if (!game.vals.some((v) => v > 0)) return;
-    game.history.push({ reset: game.vals.slice(), m: 0 }); // Undo brings the board back, still free
+    if (game.won || !canReset()) return;
+    game.history.push({ reset: game.vals.slice(), m: -game.moves }); // Undo brings back the board and its moves
     game.vals = game.vals.map(() => 0);
+    game.moves = 0;
     afterMove();
-    toast('Board cleared. Undo brings it back.');
+    toast('Back to the start. Undo brings it back.');
   }
 
   function win() {

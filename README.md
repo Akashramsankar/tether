@@ -38,7 +38,7 @@ Classic bridges lets any pair hold 0, 1 or 2. Tether keeps that choice for same-
 
 - Drag from a node toward a neighbour, tap the gap between two nodes, or tap one node and then its partner. Each tap cycles the pair: single → double → none (warm + cool: double → none).
 - A tether that would cross another is refused and costs nothing.
-- **Every tap is a move. Undo takes the last one back, move and all**, as in the other workshop games. Reset clears the board without costing a move, and Undo brings it back.
+- **Every tap is a move. Undo takes the last one back, move and all**, as in the other workshop games. Reset returns the board and the move count to the start, and Undo brings both back. Hints used and the clock are kept.
 - **Par** is the fewest taps that build the answer: one per single, two per same-colour double, one per warm–cool double.
 - Hints point out a wrong tether first, otherwise the next tether a careful solver can be sure of. Each adds 1 to the score.
 - Score = moves + hints. A wrong tether you tap away costs at least two moves (on, then off); one you Undo costs nothing. Grades count slips: **Gold** at par, **Silver** within 2, **Solved** beyond that. The workshop report card gets `golf: ceil((score − par) / 2)`.
