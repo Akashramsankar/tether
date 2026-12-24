@@ -42,6 +42,8 @@
 
   /* ---------------- State ---------------- */
   let activeDay = 0;
+  // Par allows one slip: tapping away a wrong tether costs up to 3 moves. The bank's own par is the exact minimum.
+  const PAR_SLACK = 3;
   let puzzle = null; // { day, dateKey, difficulty, stars, n, nodes, g, sol, par, trace }
   let game = null; // { vals, moves, hints, history, won, time }
   let selected = -1; // node picked by a tap, waiting for its partner
@@ -81,14 +83,15 @@
     const nodes = E.decodeNodes(p.n);
     const g = E.buildGraph(nodes);
     return { day, dateKey, difficulty: p.difficulty, stars: E.DIFFICULTY[p.difficulty].stars, n: p.n, nodes, g,
-      sol: [...p.s].map(Number), par: p.par, trace: null };
+      sol: [...p.s].map(Number), par: p.par + PAR_SLACK, trace: null };
   }
   // The hint order comes from the logical solve; worked out the first time a hint is asked for.
   const traceOf = () => puzzle.trace || (puzzle.trace = E.logicSolve(puzzle.g).trace);
 
   /* ---------------- Derived state ---------------- */
   const sums = () => E.sums(puzzle.g, game.vals);
-  const over = () => game.moves + game.hints - puzzle.par; // 0 = on par
+  const over = () => game.moves + game.hints - puzzle.par; // 0 = on par, -PAR_SLACK = the minimum
+  const perfect = (d) => d <= -PAR_SLACK;
 
   /* ---------------- Stats & streaks ----------------
      Fulcrum's schema: win % and Miss (played − solved) come for free.
@@ -104,7 +107,7 @@
     return s;
   }
   const streakNow = (s) => (s.lastWonDay >= dayNumber() - 1 ? s.currentStreak : 0);
-  // Every wrong tether costs at least two moves (on, then off), so Silver is one slip.
+  // Gold is par or better, Silver up to 2 over.
   const gradeKey = (d) => (d <= 0 ? 'gold' : d <= 2 ? 'silver' : 'solved');
   const gradeName = (d) => ({ gold: 'GOLD', silver: 'SILVER', solved: 'SOLVED' })[gradeKey(d)];
   function markPlayed() {
@@ -510,15 +513,16 @@
   function showWin() {
     const d = over();
     $('grade').textContent = gradeName(d);
-    $('winTitle').textContent = d <= 0 ? 'Perfect network' : 'Connected';
+    $('winTitle').textContent = perfect(d) ? 'Perfect network' : 'Connected';
     $('winMoves').textContent = `${game.moves} move${game.moves === 1 ? '' : 's'}`;
     const tethers = game.vals.reduce((s, v) => s + v, 0);
     $('breakdown').innerHTML =
       `Par ${puzzle.par} · ${tethers} tethers · ${puzzle.nodes.length} nodes${game.hints ? ` · ${game.hints} hint${game.hints > 1 ? 's' : ''}` : ''}<br>` +
-      (d <= 0 ? 'Right on par: not a single wasted move.' : d <= 2 ? 'One slip away from par.' : 'Every node met, one network.');
+      (perfect(d) ? 'Not a single wasted move.' : d < 0 ? `${-d} under par.` : d === 0 ? 'Right on par.' : d <= 2 ? `Just ${d} over par.` : 'Every node met, one network.');
     renderStats('st', loadStats(), activeDay === dayNumber() ? gradeKey(d) : null);
     $('share').textContent = shareText();
-    $('retryBtn').hidden = d <= 0;
+    $('retryBtn').hidden = perfect(d);
+    $('retryBtn').textContent = d <= 0 ? 'Try for perfect' : 'Try for par';
     lbAfterWin();
     $('countdown').textContent = nextBoardIn();
     clearInterval(countdownTimer);

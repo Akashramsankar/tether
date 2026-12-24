@@ -39,9 +39,9 @@ Classic bridges lets any pair hold 0, 1 or 2. Tether keeps that choice for same-
 - Drag from a node toward a neighbour, tap the gap between two nodes, or tap one node and then its partner. Each tap cycles the pair: single → double → none (warm + cool: double → none).
 - A tether that would cross another is refused and costs nothing.
 - **Every tap is a move. Undo takes the last one back, move and all**, as in the other workshop games. Reset returns the board and the move count to the start, and Undo brings both back. Hints used and the clock are kept.
-- **Par** is the fewest taps that build the answer: one per single, two per same-colour double, one per warm–cool double.
+- **Par** is the fewest taps that build the answer (one per single, two per same-colour double, one per warm–cool double) **plus 3**, room for one slip. The bank and `parOf` in `js/engine.js` hold the exact minimum; `PAR_SLACK` in `js/app.js` adds the 3.
 - Hints point out a wrong tether first, otherwise the next tether a careful solver can be sure of. Each adds 1 to the score.
-- Score = moves + hints. A wrong tether you tap away costs at least two moves (on, then off); one you Undo costs nothing. Grades count slips: **Gold** at par, **Silver** within 2, **Solved** beyond that. The workshop report card gets `golf: ceil((score − par) / 2)`.
+- Score = moves + hints. A wrong tether you tap away costs two moves (warm–cool) or three (same colour); one you Undo costs nothing. **Gold** is par or under, **Silver** up to 2 over, **Solved** beyond that. The minimum itself is a "Perfect network". The workshop report card gets `golf: ceil((score − par) / 2)`.
 - New board at each player's local midnight. Puzzle #1 is **17 Dec 2026** (`EPOCH` in `js/app.js` and `scripts/generate.mjs`, and `dayUTC(2026, 11, 17)` in `js/workshop-games.js`). Move all three together if launch day changes.
 
 ## Difficulty
