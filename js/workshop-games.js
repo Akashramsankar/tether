@@ -1,4 +1,4 @@
-/* Workshop games: the seven games, their icon tiles and today's status, used to
+/* Workshop games: the eight games, their icon tiles and today's status, used to
    dress every link from one game to another: the Today page's "More from the
    workshop" row, the More games sheet and the win screen's links. A link is
    matched by its address, so the markup only needs the plain link. Progress is
@@ -25,7 +25,7 @@
     var n = new Date();
     return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(y, m, d)) / DAY);
   };
-  // Typeset, Currents, Cascade, Fulcrum, Pathword and Tether share one stats shape: {lastWonDay}.
+  // Typeset, Currents, Cascade, Fulcrum, Pathword, Tether and Glaze share one stats shape: {lastWonDay}.
   var fromStats = function (key, day) {
     var s = read(key) || {};
     return { num: day + 1, solved: s.lastWonDay === day };
@@ -51,6 +51,9 @@
     tether: { name: "Tether", color: "#FF9A52",
       state: function () { return fromStats("tether_stats", dayUTC(2026, 11, 17)); },
       mark: '<path d="M14 15.5H38M14 20.5H38" stroke="#17140F" stroke-width="2.6" stroke-linecap="round"/><path d="M12 18V38" stroke="#17140F" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="7" fill="#FFFDF8" stroke="#17140F" stroke-width="2.6"/><rect x="33" y="11" width="13" height="13" rx="3" fill="#17140F"/><circle cx="12" cy="39" r="6" fill="#FFFDF8" stroke="#17140F" stroke-width="2.6"/>' },
+    glaze: { name: "Glaze", color: "#59C6E8",
+      state: function () { return fromStats("glaze_stats", dayUTC(2027, 0, 2)); },
+      mark: '<path d="M6 17q1-10 11-11" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none"/><g stroke="#17140F" stroke-width="3"><circle cx="26" cy="26" r="17" fill="#FFFDF8"/><circle cx="26" cy="26" r="12" fill="#EE7B62"/><rect x="23" y="18" width="6" height="16" rx="3" fill="#FFFDF8" stroke-width="2.4"/></g>' },
     tumbler: { name: "Tumbler", color: "#FF7AB6",
       state: function () {
         var t = read("tumblerGame_" + ymd(new Date()));
@@ -74,18 +77,19 @@
   var label = function (g, s) { return g.name + (s.solved ? ", solved today" : s.num > 0 ? ", puzzle " + s.num : ""); };
 
   /* ---------- Today's report card ----------
-     One letter grade per game, so seven different scoring systems add up.
+     One letter grade per game, so eight different scoring systems add up.
      The first result of the day stands, as on each game's own board. */
-  var ORDER = ["typeset", "pathword", "cascade", "fulcrum", "currents", "tether", "tumbler"];
+  var ORDER = ["typeset", "pathword", "cascade", "fulcrum", "currents", "tether", "glaze", "tumbler"];
   var HOME = "https://akashramsankar.github.io/";
   var URLS = { typeset: HOME + "TypeSet/", pathword: HOME + "pathword/", cascade: HOME + "Cascade/",
                fulcrum: HOME + "fulcrum/", currents: HOME + "currents/", tether: HOME + "tether/",
+               glaze: HOME + "glaze/",
                tumbler: HOME + "Tumbler/" };
   var QUALIFY = 3;   // games today to make the overall leaderboard
   // "✓": solved, but before this card existed (or the result wasn't recorded).
   var PTS = { "A+": 100, "A": 90, "B": 80, "C": 70, "D": 60, "✓": 75 };
   var GRADE = {
-    // Currents, Cascade, Fulcrum, Tether: score (with hints) against par
+    // Currents, Cascade, Fulcrum, Tether, Glaze: score (with hints) against par
     golf: function (d) { return d <= -1 ? "A+" : d === 0 ? "A" : d === 1 ? "B" : d === 2 ? "C" : "D"; },
     // Typeset: 3 gold, 2 silver, 1 bronze, 0 proof
     medal: function (m) { return m >= 3 ? "A+" : m === 2 ? "A" : m === 1 ? "B" : "C"; },
@@ -154,7 +158,7 @@
   }
   // The name the player already gave one of the games, until they pick one here.
   function getName() {
-    var keys = [NAME_KEY, "typeset_name", "currents_name", "cascade_name", "fulcrum_name", "pathword_name", "tether_name", "tumblerNick"];
+    var keys = [NAME_KEY, "typeset_name", "currents_name", "cascade_name", "fulcrum_name", "pathword_name", "tether_name", "glaze_name", "tumblerNick"];
     for (var i = 0; i < keys.length; i++) { var n = cleanName(raw(keys[i])); if (n) return n; }
     return "";
   }
@@ -238,11 +242,11 @@
     }
     if (where === "win" && justQualified) {
       return ["You made today’s overall leaderboard! 🎉",
-              getName() ? "Grade " + c.grade + " · " + c.total + " pts" + (c.done < ORDER.length ? ". Every puzzle you add raises it." : ". All seven done!") : "Add your name on your report card to take your spot."];
+              getName() ? "Grade " + c.grade + " · " + c.total + " pts" + (c.done < ORDER.length ? ". Every puzzle you add raises it." : ". All eight done!") : "Add your name on your report card to take your spot."];
     }
     if (!getName()) return ["You made today’s overall leaderboard", "Add your name on your report card to take your spot."];
     return ["You’re on today’s overall leaderboard",
-            c.done + " puzzles · grade " + c.grade + " · " + c.total + " pts" + (c.done < ORDER.length ? ". Each one adds points." : ". All seven done!")];
+            c.done + " puzzles · grade " + c.grade + " · " + c.total + " pts" + (c.done < ORDER.length ? ". Each one adds points." : ". All eight done!")];
   }
   function statusLink(c, where) {
     var s = standing(c, where);
